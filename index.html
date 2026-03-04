@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>HUNTER SHOP ✔️</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(135deg,#0f0f0f,#2c2c2c);
+  color:white;
+  text-align:center;
+}
+
+/* الشعار */
+.logo{
+  font-size:40px;
+  font-weight:bold;
+  padding:20px;
+  background:linear-gradient(90deg,#00c3ff,#ffffff,#00c3ff);
+  background-size:200% auto;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:shine 3s linear infinite;
+}
+
+@keyframes shine{
+  to{background-position:200% center;}
+}
+
+.section{
+  margin:30px auto;
+  width:90%;
+  max-width:600px;
+  background:rgba(255,255,255,0.08);
+  padding:20px;
+  border-radius:20px;
+}
+
+input,select,button{
+  width:90%;
+  padding:12px;
+  margin:8px;
+  border:none;
+  border-radius:15px;
+  font-size:15px;
+}
+
+button{
+  background:#00c3ff;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+#adminPanel{
+  display:none;
+  background:#111;
+  padding:20px;
+  margin-top:30px;
+}
+
+.orderBox{
+  background:#222;
+  padding:10px;
+  margin:10px;
+  border-radius:10px;
+  font-size:14px;
+}
+</style>
+
+<script>
+
+function updatePackages(){
+  var game = document.getElementById("game").value;
+  var pack = document.getElementById("package");
+  pack.innerHTML="";
+
+  var list = [];
+
+  if(game=="Free Fire"){
+    list=[
+      "110 جوهرة - 14 د",
+      "230 جوهرة - 28 د",
+      "590 جوهرة - 67 د",
+      "1180 جوهرة - 136 د",
+      "2420 جوهرة - 269 د"
+    ];
+  }else{
+    list=[
+      "60 شده - 13 د",
+      "325 شده - 59 د",
+      "660 شده - 118 د",
+      "1800 شده - 323 د",
+      "3850 شده - 645 د",
+      "16200 شده - 2567 د"
+    ];
+  }
+
+  list.forEach(function(p){
+    var option=document.createElement("option");
+    option.text=p;
+    pack.add(option);
+  });
+}
+
+function sendOrder(){
+  var game=document.getElementById("game").value;
+  var pack=document.getElementById("package").value;
+  var id=document.getElementById("gameid").value;
+
+  if(id==""){
+    alert("اكتب ID اللعبة");
+    return;
+  }
+
+  var order={
+    game:game,
+    package:pack,
+    id:id,
+    time:new Date().toLocaleString()
+  };
+
+  var orders=JSON.parse(localStorage.getItem("orders")||"[]");
+  orders.push(order);
+  localStorage.setItem("orders",JSON.stringify(orders));
+
+  var message="تم انشاء طلب بنجاح\n\n";
+  message+="صوره للتحويل📥💳\n\n";
+  message+="متجر HUNTER SHOP خيارك الافضل\n\n";
+  message+="اللعبة: "+game+"\n";
+  message+="الباقة: "+pack+"\n";
+  message+="ID: "+id;
+
+  window.location.href="https://wa.me/218924654058?text="+encodeURIComponent(message);
+}
+
+function openAdmin(){
+  var pass=prompt("ادخل كلمة المرور");
+  if(pass=="hunter123"){
+    document.getElementById("adminPanel").style.display="block";
+    showOrders();
+  }else{
+    alert("كلمة المرور خطأ");
+  }
+}
+
+function showOrders(){
+  var orders=JSON.parse(localStorage.getItem("orders")||"[]");
+  var panel=document.getElementById("ordersList");
+  panel.innerHTML="";
+  orders.forEach(function(o){
+    panel.innerHTML+=
+      "<div class='orderBox'>"+
+      "اللعبة: "+o.game+"<br>"+
+      "الباقة: "+o.package+"<br>"+
+      "ID: "+o.id+"<br>"+
+      "الوقت: "+o.time+
+      "</div>";
+  });
+}
+
+window.onload=updatePackages;
+
+</script>
+</head>
+
+<body>
+
+<div class="logo">HUNTER SHOP ✔️</div>
+
+<div class="section">
+<h2>إتمام الطلب</h2>
+
+<select id="game" onchange="updatePackages()">
+<option>Free Fire</option>
+<option>PUBG</option>
+</select>
+
+<select id="package"></select>
+
+<input type="text" id="gameid" placeholder="اكتب ID اللعبة هنا">
+
+<button onclick="sendOrder()">إرسال الطلب عبر واتساب</button>
+</div>
+
+<div class="section">
+<button onclick="openAdmin()">لوحة التحكم</button>
+</div>
+
+<div id="adminPanel">
+<h2>الطلبات المسجلة</h2>
+<div id="ordersList"></div>
+</div>
+
+</body>
+</html>
